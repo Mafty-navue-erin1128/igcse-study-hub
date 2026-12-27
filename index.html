@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="IGCSE 温习" />
+  <title>IGCSE 经济 & 商科双语温习与“弄懂为止”问答系统</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">IG</div>
+        <div>
+          <h1>IGCSE 商科 &amp; 经济温习工坊</h1>
+          <p class="brand-sub">中文讲解 · 英文作答 · 温习资料库 · 弄懂为止闭环</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" role="tablist" aria-label="主导航">
+        <button class="nav-btn active" role="tab" aria-selected="true" data-tab="library">📚 温习资料库</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="quiz">✍️ 互动问答</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="paper2024">📝 2024 真题</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="progress">📊 进度错题</button>
+      </nav>
+      <div class="header-stats" id="headerStats"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: 温习资料库 -->
+    <section id="tab-library" class="tab-panel active">
+      <div class="library-layout">
+        <aside class="library-sidebar">
+          <div class="sidebar-block">
+            <h3>筛选资料</h3>
+            <div class="filter-pills" id="libraryFilters">
+              <button class="pill active" data-filter="all">全部资料</button>
+              <button class="pill" data-filter="exam">🎯 考试方式</button>
+              <button class="pill" data-filter="business">💼 Business (0450)</button>
+              <button class="pill" data-filter="economics">📈 Economics (2027)</button>
+              <button class="pill" data-filter="pdfs">📥 笔记下载</button>
+            </div>
+            <input type="search" id="librarySearch" class="search-input" placeholder="搜索中文概念或英文术语..." />
+          </div>
+          <div class="library-list" id="libraryList"></div>
+        </aside>
+
+        <article class="library-reader" id="libraryReader">
+          <!-- 动态渲染笔记/考试指南/PDF预览 -->
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: 互动问答（弄懂为止） -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="quiz-toolbar">
+        <div class="filter-pills" id="quizFilters">
+          <button class="pill active" data-qfilter="all">全部题目</button>
+          <button class="pill" data-qfilter="past2024">2024 June 真题</button>
+          <button class="pill" data-qfilter="economics">Economics 2027</button>
+          <button class="pill" data-qfilter="business-extra">Business 拓展</button>
+          <button class="pill" data-qfilter="unmastered">🔥 仅看未弄懂</button>
+          <button class="pill" data-qfilter="mistakes">⚠️ 错题强化</button>
+        </div>
+        <div class="quiz-nav-controls">
+          <button class="btn btn-secondary mobile-only" id="togglePickerBtn">☰ 题库目录</button>
+          <button class="btn btn-secondary" id="prevQuestionBtn">← 上一题</button>
+          <span class="question-counter" id="questionCounter">1 / 44</span>
+          <button class="btn btn-secondary" id="nextQuestionBtn">下一题 →</button>
+        </div>
+      </div>
+
+      <div class="quiz-layout">
+        <aside class="question-picker" id="questionPicker"></aside>
+        <div class="quiz-stage" id="quizStage"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 2024 真题全套 -->
+    <section id="tab-paper2024" class="tab-panel">
+      <div class="paper-banner">
+        <div>
+          <h2>Cambridge IGCSE Business Studies 0450/11 · May/June 2024</h2>
+          <p>Short Answer and Data Response · 1 hour 30 minutes · 满分 80 分（4 大题 × 20 分）。点击任意小题直接进入“弄懂为止”英文作答。</p>
+        </div>
+        <button class="btn btn-primary" onclick="document.querySelector('.jump-q-btn')?.click()">✍️ 从 Q1(a) 开始刷整套真题 →</button>
+      </div>
+      <div class="paper-groups" id="paper2024Groups"></div>
+    </section>
+
+    <!-- TAB 4: 进度与错题本 -->
+    <section id="tab-progress" class="tab-panel">
+      <div id="progressDashboard"></div>
+    </section>
+  </main>
+
+  <script src="./data/exam-guide.js"></script>
+  <script src="./data/business-notes.js"></script>
+  <script src="./data/economics-notes.js"></script>
+  <script src="./data/questions.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
