@@ -1,5 +1,5 @@
 (function () {
-const { EXAM_GUIDE, BUSINESS_NOTES, ECONOMICS_NOTES, QUESTION_BANK } = window.IGCSE_DATA || {};
+const { EXAM_GUIDE, BUSINESS_NOTES, ECONOMICS_NOTES, QUESTION_BANK, MOCK_PAPERS = [] } = window.IGCSE_DATA || {};
 if (!EXAM_GUIDE || !BUSINESS_NOTES || !ECONOMICS_NOTES || !QUESTION_BANK) {
   document.body.innerHTML = '<div style="padding:40px;font-family:sans-serif;"><h2>资料加载失败</h2><p>请确认 data/ 目录下的 JS 文件完整。</p></div>';
   return;
@@ -84,6 +84,9 @@ let hideTermDefs = false;
 let quizFilter = 'all';
 let currentQuestionId = QUESTION_BANK[0].id;
 let justMasteredId = null;
+let selectedMockId = MOCK_PAPERS[0]?.id || 'past2024';
+let timerSeconds = 90 * 60;
+let timerInterval = null;
 
 // ---------------------------------------------------------------------------
 // Navigation
@@ -294,7 +297,7 @@ function renderLibraryReader() {
       <div class="reader-header">
         <span class="badge badge-pdf">原版教材与真题</span>
         <h2>📥 双语笔记下载 & iPad/iPhone 使用贴士</h2>
-        <p class="reader-meta">所有章节笔记已全部内置在左侧「温习资料库」中可直接阅读和打印；你也可以下载下方 3 份完整 Markdown 笔记离线收藏。在 iPhone / iPad Safari 中点击底部分享按钮 →「添加到主屏幕」，即可像独立 App 一样随时刷题！</p>
+        <p class="reader-meta">所有章节笔记已全部内置在左侧「温习资料库」中可直接阅读和打印；你也可以下载下方 3 份完整 Markdown 笔记离线收藏。在 iPhone / iPad Safari 中点击底部分享按钮 →「添加到主屏幕」，即可像独立 App 一样随时刷 6 套模拟卷！</p>
       </div>
       <div class="pdf-card-grid">
         ${PDF_DOCS.map(
@@ -480,6 +483,8 @@ function getFilteredQuestions() {
     if (quizFilter === 'all') return true;
     if (quizFilter === 'unmastered') return !qs.mastered || q.id === justMasteredId;
     if (quizFilter === 'mistakes') return qs.wrongAttempts > 0;
+    if (quizFilter === 'economics') return q.subject === 'economics';
+    if (quizFilter === 'business-extra') return q.subject === 'business' && q.category !== 'past2024';
     return q.category === quizFilter;
   });
 }
@@ -804,8 +809,8 @@ function renderQuiz() {
   const filterCounts = {
     all: QUESTION_BANK.length,
     past2024: QUESTION_BANK.filter(q => q.category === 'past2024').length,
-    economics: QUESTION_BANK.filter(q => q.category === 'economics').length,
-    'business-extra': QUESTION_BANK.filter(q => q.category === 'business-extra').length,
+    economics: QUESTION_BANK.filter(q => q.subject === 'economics').length,
+    'business-extra': QUESTION_BANK.filter(q => q.subject === 'business' && q.category !== 'past2024').length,
     unmastered: QUESTION_BANK.filter(q => !getQState(q.id).mastered).length,
     mistakes: QUESTION_BANK.filter(q => getQState(q.id).wrongAttempts > 0).length
   };
@@ -1090,69 +1095,140 @@ function renderFeedbackHtml(q, qs) {
 }
 
 // ---------------------------------------------------------------------------
-// TAB 3: 2024 JUNE PAPER 11 FULL BREAKDOWN
+// TAB 3: MOCK EXAM HALL (6 套完整 80 分模拟卷 + 90 分钟倒计时)
 // ---------------------------------------------------------------------------
+function formatTimer(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
 function renderPaper2024() {
-  const container = document.getElementById('paper2024Groups');
-  const groups = [
-    {
-      prefix: 'p24-q1',
-      title: 'Question 1 · FBM 造船厂（20 分）',
-      desc: '考点：规模不经济、成本数据决策、固定成本、高库存优缺点（结合 300 艘船与 100 技工）、顾客 vs 员工重要性评价。'
-    },
-    {
-      prefix: 'p24-q2',
-      title: 'Question 2 · ADN 食品零售店（20 分）',
-      desc: '考点：管理幅度、专制型领导、全职员工好处（5 家店 300 人）、脱产培训利弊、内部增长 vs 外部增长论证。'
-    },
-    {
-      prefix: 'p24-q3',
-      title: 'Question 3 · IDT 跨国服装制造厂（20 分）',
-      desc: '考点：大众市场、2023 营运资金计算（$140m）、短期与长期融资、非流动负债增 $100m 的影响、跨国公司优势论证。'
-    },
-    {
-      prefix: 'p24-q4',
-      title: 'Question 4 · CFG 社会企业巧克力（20 分）',
-      desc: '考点：社会企业定义、营销法律监管、撇脂定价优缺点、零售商分销利弊、坚持商业伦理是否必然降低利润。'
-    }
-  ];
+  const hall = document.getElementById('mockExamHall');
+  if (!hall) return;
+  const papers = MOCK_PAPERS.length ? MOCK_PAPERS : [];
+  const activePaper = papers.find(p => p.id === selectedMockId) || papers[0];
+  if (!activePaper) return;
 
-  container.innerHTML = groups
-    .map(g => {
-      const qs = QUESTION_BANK.filter(q => q.id.startsWith(g.prefix));
-      const done = qs.filter(q => getQState(q.id).mastered).length;
-      return `
-        <div class="paper-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3>${g.title}</h3>
-            <span class="badge ${done === qs.length ? 'badge-done' : 'badge-exam'}">${done}/${qs.length} 已弄懂</span>
-          </div>
-          <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">${g.desc}</p>
-          ${qs
-            .map(q => {
-              const st = getQState(q.id);
-              return `
-                <div class="paper-q-row">
-                  <div>
-                    <strong>${q.paperTag.split('·')[1].trim()}</strong>
-                    <span class="badge badge-bus" style="margin-left:4px;">${q.commandWord} [${q.marks}]</span>
-                    <div style="color:var(--muted);font-size:12.5px;margin-top:2px;">${q.questionEn}</div>
-                  </div>
-                  <button class="btn ${st.mastered ? 'btn-emerald' : 'btn-primary'} jump-q-btn" data-qid="${q.id}" style="padding:6px 12px;font-size:12.5px;white-space:nowrap;">
-                    ${st.mastered ? '✅ 复盘' : '去作答 →'}
-                  </button>
-                </div>
-              `;
-            })
-            .join('')}
-        </div>
-      `;
-    })
-    .join('');
+  const timerCls = timerSeconds <= 300 ? 'danger' : timerSeconds <= 900 ? 'warn' : '';
 
-  container.querySelectorAll('.jump-q-btn').forEach(btn => {
+  hall.innerHTML = `
+    <div class="paper-banner">
+      <div>
+        <h2>📝 IGCSE 全考纲模拟考场（6 套 × 80 分 = 100% 考纲覆盖）</h2>
+        <p>包含 2024 June 0450/11 原卷 + 3 套商科仿真卷（覆盖 Business 全部 29 章）+ 2 套 2027 新考纲经济模拟卷（覆盖 Economics 全部 36 章）。</p>
+      </div>
+    </div>
+
+    <div class="mock-grid">
+      ${papers
+        .map(p => {
+          const qs = QUESTION_BANK.filter(q => q.category === p.id);
+          const done = qs.filter(q => getQState(q.id).mastered).length;
+          return `
+            <button class="mock-card ${p.type === 'official' ? 'mock-card--official' : 'mock-card--sim'} ${p.id === activePaper.id ? 'active' : ''}" data-mock="${p.id}">
+              <span class="mock-card__no">${p.code}</span>
+              <span class="mock-card__title">${p.title}</span>
+              <div class="mock-card__meta">
+                <span>${qs.length} 题 · 80 分</span>
+                <span>已弄懂 ${done}/${qs.length}</span>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${qs.length ? Math.round((done / qs.length) * 100) : 0}%"></div></div>
+            </button>
+          `;
+        })
+        .join('')}
+    </div>
+
+    <div class="exam-timer-bar">
+      <div>
+        <strong>${activePaper.title}</strong>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">🎯 ${activePaper.coverageText}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="timer-readout ${timerCls}" id="mockTimerDisplay">${formatTimer(timerSeconds)}</span>
+        <button class="btn btn-primary" id="toggleTimerBtn" style="padding:7px 14px;font-size:13px;">${timerInterval ? '⏸ 暂停计时' : '▶ 开始 90 分钟计时'}</button>
+        <button class="btn btn-secondary" id="resetTimerBtn" style="padding:7px 12px;font-size:13px;">↺ 重置</button>
+      </div>
+    </div>
+
+    <div class="paper-groups" id="mockPaperGroups">
+      ${activePaper.groups
+        .map(g => {
+          const qs = QUESTION_BANK.filter(q => q.category === activePaper.id && q.id.startsWith(g.prefix));
+          const done = qs.filter(q => getQState(q.id).mastered).length;
+          return `
+            <div class="paper-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <h3>${g.title}</h3>
+                <span class="badge ${done === qs.length && qs.length ? 'badge-done' : 'badge-exam'}">${done}/${qs.length} 已弄懂</span>
+              </div>
+              <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">${g.desc}</p>
+              ${qs
+                .map(q => {
+                  const st = getQState(q.id);
+                  const subLabel = q.paperTag.includes('·') ? q.paperTag.split('·').pop().trim() : q.id;
+                  return `
+                    <div class="paper-q-row">
+                      <div>
+                        <strong>${subLabel}</strong>
+                        <span class="badge ${q.subject === 'business' ? 'badge-bus' : 'badge-econ'}" style="margin-left:4px;">${q.commandWord} [${q.marks}]</span>
+                        <div style="color:var(--muted);font-size:12.5px;margin-top:2px;">${q.questionEn}</div>
+                      </div>
+                      <button class="btn ${st.mastered ? 'btn-emerald' : 'btn-primary'} jump-q-btn" data-cat="${activePaper.id}" data-qid="${q.id}" style="padding:6px 12px;font-size:12.5px;white-space:nowrap;">
+                        ${st.mastered ? '✅ 复盘' : '去作答 →'}
+                      </button>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+
+  hall.querySelectorAll('.mock-card').forEach(btn => {
     btn.addEventListener('click', () => {
-      quizFilter = 'past2024';
+      selectedMockId = btn.dataset.mock;
+      renderPaper2024();
+    });
+  });
+
+  document.getElementById('toggleTimerBtn').onclick = () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    } else {
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) timerSeconds--;
+        const el = document.getElementById('mockTimerDisplay');
+        if (el) {
+          el.textContent = formatTimer(timerSeconds);
+          el.className = 'timer-readout ' + (timerSeconds <= 300 ? 'danger' : timerSeconds <= 900 ? 'warn' : '');
+        }
+        if (timerSeconds === 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }, 1000);
+    }
+    renderPaper2024();
+  };
+
+  document.getElementById('resetTimerBtn').onclick = () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timerSeconds = 90 * 60;
+    renderPaper2024();
+  };
+
+  hall.querySelectorAll('.jump-q-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      quizFilter = btn.dataset.cat;
       currentQuestionId = btn.dataset.qid;
       switchTab('quiz');
     });
