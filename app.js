@@ -12,19 +12,19 @@ const PDF_DOCS = [
     id: 'note-bus',
     title: 'IGCSE Business Studies (0450) 双语复习笔记',
     desc: '覆盖全书 6 大 Section 核心术语、对比表格、必背公式与英文满分示范。',
-    url: './notes/IGCSE-Business-Studies-笔记.md'
+    url: './notes-pdf/IGCSE-Business-Studies-双语复习手册.pdf'
   },
   {
     id: 'note-econ',
     title: 'IGCSE Economics (0455 / 2027 新考纲) 双语复习笔记',
     desc: '覆盖全书 6 大 Section，含 2027 新考纲六大宏观目标（新增环境可持续性）与三大政策对比。',
-    url: './notes/IGCSE-Economics-2027-笔记.md'
+    url: './notes-pdf/IGCSE-Economics-2027新考纲-双语复习手册.pdf'
   },
   {
     id: 'note-2024',
     title: '2024 June 0450/11 真题逐题精讲与范文',
     desc: 'Q1–Q4 全部 20 道真题中文拆解、给分清单与英文满分作答示范。',
-    url: './notes/2024-Paper11-真题精讲与范文.md'
+    url: './notes-pdf/2024-June-Paper11-真题全解与满分范文.pdf'
   }
 ];
 
@@ -297,7 +297,7 @@ function renderLibraryReader() {
       <div class="reader-header">
         <span class="badge badge-pdf">原版教材与真题</span>
         <h2>📥 双语笔记下载 & iPad/iPhone 使用贴士</h2>
-        <p class="reader-meta">所有章节笔记已全部内置在左侧「温习资料库」中可直接阅读和打印；你也可以下载下方 3 份完整 Markdown 笔记离线收藏。在 iPhone / iPad Safari 中点击底部分享按钮 →「添加到主屏幕」，即可像独立 App 一样随时刷 6 套模拟卷！</p>
+        <p class="reader-meta">所有章节笔记已全部内置在左侧「温习资料库」中可直接阅读和打印；你也可以下载下方 3 份排版精美的 PDF 复习手册离线收藏。在 iPhone / iPad Safari 中点击底部分享按钮 →「添加到主屏幕」，即可像独立 App 一样随时刷 6 套模拟卷！</p>
       </div>
       <div class="pdf-card-grid">
         ${PDF_DOCS.map(
@@ -309,7 +309,7 @@ function renderLibraryReader() {
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               
-              <a class="btn btn-secondary" href="${d.url}" target="_blank" rel="noopener">打开 / 下载笔记 ↗</a>
+              <a class="btn btn-secondary" href="${d.url}" target="_blank" rel="noopener">打开 / 保存 PDF ↗</a>
             </div>
           </div>
         `
